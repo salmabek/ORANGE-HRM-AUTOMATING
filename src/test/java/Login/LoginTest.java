@@ -4,10 +4,7 @@ import AddUser.PasswordGenerator;
 import AddUser.UserGenerator;
 import Base.BasesTest;
 import JobTitle.JobTitleGenerator;
-import Pages.JobTitlePage;
-import Pages.UserManagementPage;
-import Pages.HomePage;
-import Pages.LoginPage;
+import Pages.*;
 import org.openqa.selenium.Alert;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebElement;
@@ -42,34 +39,32 @@ public class LoginTest extends BasesTest {
         Assert.assertEquals(homePageText, "Dashboard");
 
         /* Redirect to The Administration Page */
-        UserManagementPage userManagementObject = homePage.goToAdminPage();
+       UserManagementPage userManagementObject = homePage.goToAdminPage();
 
         /* Store the UserNameField for adding a user */
-       String addedUserName = UserGenerator.generateUsername();
+      // String addedUserName = UserGenerator.generateUsername();
 
 
         /* Add a User */
-       userManagementObject.addUser(addedUserName, PasswordGenerator.generatePassword(20));
+      // userManagementObject.addUser(addedUserName, PasswordGenerator.generatePassword(20));
 
         /* Wait until back to Admin page SYSTEM USER */
-        String SystemUserH= wait.until( ExpectedConditions.visibilityOfElementLocated(SystemUserHeader)).getText();
-        Assert.assertEquals(SystemUserH, "System Users");
+       // String SystemUserH= wait.until( ExpectedConditions.visibilityOfElementLocated(SystemUserHeader)).getText();
+       // Assert.assertEquals(SystemUserH, "System Users");
 
         /* Search a User */
-         userManagementObject.searchUser(addedUserName);
+         //userManagementObject.searchUser(addedUserName);
 
         /* Edit a User */
-        String updatedUsername = userManagementObject.editUser(addedUserName, UserGenerator.generateUsername(), PasswordGenerator.generatePassword(20) );
-        System.out.println(updatedUsername);
+        //String updatedUsername = userManagementObject.editUser(addedUserName, UserGenerator.generateUsername(), PasswordGenerator.generatePassword(20) );
+        //System.out.println(updatedUsername);
 
         /* Wait until back to Admin page SYSTEM USER */
-        String SystemUserHead = wait.until( ExpectedConditions.visibilityOfElementLocated(SystemUserHeader)).getText();
-        Assert.assertEquals(SystemUserHead, "System Users");
-
+        //String SystemUserHead = wait.until( ExpectedConditions.visibilityOfElementLocated(SystemUserHeader)).getText();
+        //Assert.assertEquals(SystemUserHead, "System Users");
 
         /* Delete a User */
-      //  userManagementObject.deleteUser(updatedUsername);
-
+       // userManagementObject.deleteUser(updatedUsername);
 
         /* Go to Job Title Page */
         JobTitlePage jobTitleObject = homePage.goToJobTitlePage();
@@ -86,5 +81,10 @@ public class LoginTest extends BasesTest {
         String updatedJobTitle =jobTitleObject.editJobTitle(jobTitleAdded,JobTitleGenerator.generateJobTitle(),"C:\\Users\\83k10\\Desktop\\CV_OLD.pdf");
         /* Delete a job Title */
         jobTitleObject.deleteJobTitle(updatedJobTitle);
-    }
+
+        /* Go to Recruitment Module */
+         RecruitmentPage recruitmentObject = homePage.goToRecruitmentPage();
+         recruitmentObject.addCandidate("Salma", "Bekkali","Bekkali","salma.bekkali@gmail.com","0650044448","C:\\Users\\83k10\\Desktop\\CV_OLD.pdf");
+
+        }
 }

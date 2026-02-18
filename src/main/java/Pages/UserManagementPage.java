@@ -28,14 +28,14 @@ public class UserManagementPage {
             "//label[text()='Employee Name']/ancestor::div[contains(@class,'oxd-input-group')]//input"
     );
     private final By loader = By.cssSelector(".oxd-form-loader");
-    private final By checkboxPassword =By.xpath("//input[@type='checkbox' and @value='true']");
+    private final By checkboxPassword = By.xpath("//input[@type='checkbox' and @value='true']");
     private final By adminHeader = By.xpath("//h5[text()='System Users']");
 
     // Constructor
     public UserManagementPage(WebDriver driver) {
         this.driver = driver;
-    }
 
+    }
 
     /* Select a value from the DropDownList */
     public void selectDropdownByLabel(String label, String value) {
@@ -58,9 +58,7 @@ public class UserManagementPage {
     }
 
 
-
-
-    public void selectEmployeeFromAutocompleteInEdit(By employeeInputLocator, String searchLetter) throws InterruptedException {
+    public void selectEmployeeFromAutocomplete(By employeeInputLocator, String searchLetter) throws InterruptedException {
         WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(15));
 
         // Step 1: Wait for the input inside the autocomplete wrapper
@@ -90,23 +88,30 @@ public class UserManagementPage {
 
 
 
-
     /* Fill in the UserName Form */
-    public void fillUsername(String username) {driver.findElement(userNameField).sendKeys(username);}
+    public void fillUsername(String username) {
+        driver.findElement(userNameField).sendKeys(username);
+    }
+
     /* Fill in the Password Form */
     public void fillPassword(String password) {
         driver.findElement(passwordField).sendKeys(password);
     }
+
     /* Fill in the password Form */
     public void confirmPassword(String password) {
         driver.findElement(confirmPasswordField).sendKeys(password);
     }
+
     /* Click on the Add Button */
     public void clickAddUser() {
         driver.findElement(addButton).click();
     }
+
     /* Click on the Save Button */
-    public void saveUser() {driver.findElement(saveButton).click();}
+    public void saveUser() {
+        driver.findElement(saveButton).click();
+    }
 
     /* Add a User */
     public void addUser(String username, String password) throws InterruptedException {
@@ -119,7 +124,7 @@ public class UserManagementPage {
         /* Check the header Add User */
         selectDropdownByLabel("User Role", "Admin");
         selectDropdownByLabel("Status", "Enabled");
-        selectEmployeeFromAutocompleteInEdit(employeeInputLocator, "A");
+        selectEmployeeFromAutocomplete(employeeInputLocator, "A");
         System.out.println(driver.findElement(employeeInputLocator).getText());
         fillUsername(username);
         fillPassword(password);
@@ -140,7 +145,6 @@ public class UserManagementPage {
         WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(20));
 
 
-
         try {
             wait.until(ExpectedConditions.invisibilityOfElementLocated(loader));
         } catch (TimeoutException e) {
@@ -149,8 +153,7 @@ public class UserManagementPage {
     }
 
     /* Click on Edit User */
-    public void clickEdit(String username)
-    {
+    public void clickEdit(String username) {
 
         By row = By.xpath(String.format("//div[@role='row'][.//div[normalize-space()='%s']]", username));
         WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
@@ -181,18 +184,6 @@ public class UserManagementPage {
         userNameElement.sendKeys(Keys.DELETE);
         userNameElement.sendKeys(usernameToFill);
         waitForLoaderToDisappear();
-        /* Fill employee Name */
-        WebElement inputEmployee = driver.findElement(employeeInputLocator);
-        inputEmployee.sendKeys(Keys.CONTROL + "a");
-        inputEmployee.sendKeys(Keys.DELETE);
-
-        wait.until(ExpectedConditions.visibilityOfElementLocated(By.xpath("//input[@placeholder='Type for hints...']")));
-        By employeeInputLocator = By.cssSelector("div.oxd-autocomplete-wrapper input[placeholder='Type for hints...']");
-        selectEmployeeFromAutocompleteInEdit(employeeInputLocator, "A");
-        System.out.println(driver.findElement(employeeInputLocator).getText());
-
-
-        waitForLoaderToDisappear();
 
         /* Check Yes to Fill a new Password */
         WebElement checkbox = driver.findElement(checkboxPassword);
@@ -203,6 +194,17 @@ public class UserManagementPage {
         wait.until(ExpectedConditions.visibilityOfElementLocated(passwordField));
         fillPassword(password);
         confirmPassword(password);
+
+        /* Fill employee Name */
+        WebElement inputEmployee = driver.findElement(employeeInputLocator);
+        inputEmployee.sendKeys(Keys.CONTROL + "a");
+        inputEmployee.sendKeys(Keys.DELETE);
+        wait.until(ExpectedConditions.visibilityOfElementLocated(By.xpath("//input[@placeholder='Type for hints...']")));
+        //By employeeInputLocator = By.cssSelector("div.oxd-autocomplete-wrapper input[placeholder='Type for hints...']");
+        // Call your autocomplete function with the first letter
+        selectEmployeeFromAutocomplete(employeeInputLocator, "A");
+        waitForLoaderToDisappear();
+
 
         /* Wait again before clicking save */
         waitForLoaderToDisappear();
@@ -218,7 +220,7 @@ public class UserManagementPage {
     public void deleteUser(String username) throws InterruptedException {
 
         WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
-        wait.until( ExpectedConditions.visibilityOfElementLocated(adminHeader));
+        wait.until(ExpectedConditions.visibilityOfElementLocated(adminHeader));
         /* Get the delete Button corresponding to the user created */
         WebElement deleteButton = wait.until(ExpectedConditions.elementToBeClickable(
                 By.xpath("//div[@class='oxd-table-card'][.//div[normalize-space(text())='" + username + "']]//i[contains(@class,'bi-trash')]")
@@ -234,7 +236,7 @@ public class UserManagementPage {
         Thread.sleep(200);
         confirmDelete.click();
     }
-    }
+}
 
 
 
