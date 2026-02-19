@@ -1,5 +1,6 @@
 package Pages;
 
+import Utility.Utility;
 import org.openqa.selenium.*;
 import org.openqa.selenium.interactions.Actions;
 import org.openqa.selenium.support.ui.ExpectedConditions;
@@ -31,62 +32,24 @@ public class UserManagementPage {
     private final By checkboxPassword = By.xpath("//input[@type='checkbox' and @value='true']");
     private final By adminHeader = By.xpath("//h5[text()='System Users']");
 
+
     // Constructor
     public UserManagementPage(WebDriver driver) {
         this.driver = driver;
 
     }
 
-    /* Select a value from the DropDownList */
-    public void selectDropdownByLabel(String label, String value) {
 
-        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
-        WebElement dropdown = wait.until(
-                ExpectedConditions.elementToBeClickable(
-                        By.xpath("//label[text()='" + label + "']/ancestor::div[contains(@class,'oxd-input-group')]//div[contains(@class,'oxd-select-text-input')]")
-                )
-        );
-        dropdown.click();
+    private void waitForLoaderToDisappear() {
+        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(20));
 
 
-        WebElement option = wait.until(
-                ExpectedConditions.elementToBeClickable(
-                        By.xpath("//div[@role='option']//span[text()='" + value + "']")
-                )
-        );
-        option.click();
-    }
-
-
-    public void selectEmployeeFromAutocomplete(By employeeInputLocator, String searchLetter) throws InterruptedException {
-        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(15));
-
-        // Step 1: Wait for the input inside the autocomplete wrapper
-        WebElement input = wait.until(ExpectedConditions.elementToBeClickable(employeeInputLocator));
-        input.clear();
-        input.sendKeys(searchLetter);
-
-        // Step 2: Wait for dropdown suggestions (they may only show first letters)
-        By listBoxOptions = By.xpath("//div[@role='listbox']//span");
-        List<WebElement> options = wait.until(ExpectedConditions.presenceOfAllElementsLocatedBy(listBoxOptions));
-
-        if (options.isEmpty()) {
-            throw new NoSuchElementException("No autocomplete suggestions appeared for letter: " + searchLetter);
+        try {
+            wait.until(ExpectedConditions.invisibilityOfElementLocated(loader));
+        } catch (TimeoutException e) {
+            System.out.println("Loader not found or already disappeared.");
         }
-
-        // Step 3: Always click the first suggestion (since Edit only shows initials/letters)
-        WebElement toClick = options.get(0);
-        wait.until(ExpectedConditions.elementToBeClickable(toClick)).click();
-
-        // Step 4: Wait until dropdown disappears
-        wait.until(ExpectedConditions.invisibilityOf(toClick));
-
-        // Step 5: Verify that the hidden binding is set (important for Edit form validation)
-        String filledValue = input.getAttribute("value");
-        System.out.println("Employee field value after selection: " + filledValue);
     }
-
-
 
     /* Fill in the UserName Form */
     public void fillUsername(String username) {
@@ -116,15 +79,16 @@ public class UserManagementPage {
     /* Add a User */
     public void addUser(String username, String password) throws InterruptedException {
 
+        Utility utility= new Utility(driver);
         WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(15));
         clickAddUser();
         /* Wait until the page of Add User is loaded */
         waitForLoaderToDisappear();
         wait.until(ExpectedConditions.visibilityOfElementLocated(addUserHeader));
         /* Check the header Add User */
-        selectDropdownByLabel("User Role", "Admin");
-        selectDropdownByLabel("Status", "Enabled");
-        selectEmployeeFromAutocomplete(employeeInputLocator, "A");
+        utility.selectDropdownByLabel("User Role", "Admin");
+        utility.selectDropdownByLabel("Status", "Enabled");
+        utility.selectEmployeeFromAutocomplete(employeeInputLocator, "A");
         System.out.println(driver.findElement(employeeInputLocator).getText());
         fillUsername(username);
         fillPassword(password);
@@ -139,17 +103,6 @@ public class UserManagementPage {
         WebElement searchInput = wait.until(ExpectedConditions.visibilityOfElementLocated(usernameSearchField));
         searchInput.clear();
         searchInput.sendKeys(username);
-    }
-
-    private void waitForLoaderToDisappear() {
-        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(20));
-
-
-        try {
-            wait.until(ExpectedConditions.invisibilityOfElementLocated(loader));
-        } catch (TimeoutException e) {
-            System.out.println("Loader not found or already disappeared.");
-        }
     }
 
     /* Click on Edit User */
@@ -170,13 +123,15 @@ public class UserManagementPage {
 
     public String editUser(String addedUserName, String usernameToFill, String password) throws InterruptedException {
 
-        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
+
+        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(20));
         clickEdit(addedUserName);
         /* Check the header Edit User */
         wait.until(ExpectedConditions.visibilityOfElementLocated(editUserHeader));
+        Utility utility = new Utility(driver);
         /* Change dropdowns User Role and Status*/
-        selectDropdownByLabel("User Role", "ESS");
-        selectDropdownByLabel("Status", "Disabled");
+        utility.selectDropdownByLabel("User Role", "ESS");
+        utility.selectDropdownByLabel("Status", "Disabled");
         waitForLoaderToDisappear();
         /* Fill a new Username */
         WebElement userNameElement = driver.findElement(userNameField);
@@ -202,9 +157,18 @@ public class UserManagementPage {
         wait.until(ExpectedConditions.visibilityOfElementLocated(By.xpath("//input[@placeholder='Type for hints...']")));
         //By employeeInputLocator = By.cssSelector("div.oxd-autocomplete-wrapper input[placeholder='Type for hints...']");
         // Call your autocomplete function with the first letter
-        selectEmployeeFromAutocomplete(employeeInputLocator, "A");
-        waitForLoaderToDisappear();
 
+            // Locator for the employee input field
+            By employeeInput = By.xpath("//input[@placeholder='Type for hints...']");
+
+            // Call the method with the first letter
+            utility.selectEmployeeByFirstLetter(employeeInput, "u");
+
+            // After selection, wait for System Users page section
+            //By systemUsersHeader = By.xpath("//h5[text()='System Users']");
+            //wait.until(ExpectedConditions.visibilityOfElementLocated(systemUsersHeader));
+
+            //System.out.println("System Users page loaded successfully.");
 
         /* Wait again before clicking save */
         waitForLoaderToDisappear();
@@ -215,6 +179,7 @@ public class UserManagementPage {
 
         return usernameToFill;
     }
+
 
     /* Click on delete a User */
     public void deleteUser(String username) throws InterruptedException {

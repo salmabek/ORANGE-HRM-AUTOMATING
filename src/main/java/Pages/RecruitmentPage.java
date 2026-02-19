@@ -1,5 +1,6 @@
 package Pages;
 
+import Utility.Utility;
 import org.openqa.selenium.*;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
@@ -19,9 +20,10 @@ public class RecruitmentPage {
     private final By firstNameCandidate = By.name("firstName");
     private final By middleNameCandidate = By.name("middleName");
     private final By lastNameCandidate = By.name("lastName");
+    private final By loader = By.cssSelector(".oxd-form-loader");
     private final By emailCandidate = By.xpath("//label[text()='Email']/ancestor::div[contains(@class,'oxd-input-group')]//input");
     private final By contactNumberCandidate = By.xpath("//label[text()='Contact Number']/ancestor::div[contains(@class,'oxd-input-group')]//input");
-    private final By loader = By.cssSelector(".oxd-form-loader");
+
     private final By fileUploadField = By.cssSelector("input[type='file']");
 
     // Constructor
@@ -72,103 +74,33 @@ public class RecruitmentPage {
         driver.findElement(saveButton).click();
     }
 
-    private void waitForLoaderToDisappear() {
-        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(20));
-
-
-        try {
-            wait.until(ExpectedConditions.invisibilityOfElementLocated(loader));
-        } catch (TimeoutException e) {
-            System.out.println("Loader not found or already disappeared.");
-        }
-    }
-
-    private List<WebElement> getDropdownWebElements(String label) {
-        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
-
-        // Click the dropdown field
-        WebElement dropdown = wait.until(
-                ExpectedConditions.elementToBeClickable(
-                        By.xpath("//label[text()='" + label + "']/ancestor::div[contains(@class,'oxd-input-group')]//div[contains(@class,'oxd-select-text-input')]")
-                )
-        );
-        dropdown.click();
-
-        // Wait for dropdown container
-        wait.until(ExpectedConditions.visibilityOfElementLocated(By.cssSelector("div.oxd-select-dropdown")));
-
-        // Return all option elements
-        return wait.until(
-                ExpectedConditions.visibilityOfAllElementsLocatedBy(
-                        By.cssSelector("div.oxd-select-dropdown .oxd-select-option")
-                )
-        );
-    }
-    public void selectDropdownByIndex(String label, int index) {
-        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
-
-        List<WebElement> optionElements = getDropdownWebElements(label);
-
-        if (index >= 0 && index < optionElements.size()) {
-            WebElement option = optionElements.get(index);
-
-            // Try normal click, fallback to JS
-            try {
-                option.click();
-            } catch (Exception e) {
-                ((JavascriptExecutor) driver).executeScript("arguments[0].click();", option);
-            }
-
-            // Wait until dropdown closes
-            wait.until(ExpectedConditions.invisibilityOfElementLocated(By.cssSelector("div.oxd-select-dropdown")));
-        } else {
-            throw new IllegalArgumentException("Invalid index: " + index);
-        }
-    }
-
-
-
     /* Add a User */
     public void addCandidate(String firstName, String middleName, String lastName, String email, String contactNumber, String filePath) throws InterruptedException {
 
         WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(15));
+        Utility utility = new Utility(driver);
         clickAddCandidate();
         /* Wait until the page of Add User is loaded */
-        waitForLoaderToDisappear();
+        utility.waitForLoaderToDisappear(loader);
         wait.until(ExpectedConditions.visibilityOfElementLocated(addRecruitmentHeader));
         /* Check the header Add User */
         fillFirstName(firstName);
         fillMiddleName(middleName);
         fillLastName(lastName);
-        selectDropdownByIndex("Vacancy", 3);
+        utility.selectDropdownByIndex("Vacancy",7);
         fillEmail(email);
         fillContactNumber(contactNumber);
         uploadCandidateSpecification(filePath);
-        // Locate the date input by its class
-        WebElement dateInput = driver.findElement(By.cssSelector(".oxd-input--active"));
-
-        // Set a specific date (must be yyyy-mm-dd format for type="date")
-        dateInput.sendKeys("2026-02-10");
-
         // Click Save with JS
         WebElement save = wait.until(ExpectedConditions.elementToBeClickable(saveButton));
         ((JavascriptExecutor) driver).executeScript("arguments[0].click();", save);
 
-        // Wait for loader
-        waitForLoaderToDisappear();
 
+        Thread.sleep(100000);
+        // Wait for loader
+        utility.waitForLoaderToDisappear(loader);
         // Verify job title appears in the list
         wait.until(ExpectedConditions.visibilityOfElementLocated(By.cssSelector(".oxd-table")));
 
     }
-
-
-
-
-
-
-
-
-
-
 }
