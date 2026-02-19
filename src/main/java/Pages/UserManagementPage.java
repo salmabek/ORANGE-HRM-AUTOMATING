@@ -107,7 +107,6 @@ public class UserManagementPage {
 
     /* Click on Edit User */
     public void clickEdit(String username) {
-
         By row = By.xpath(String.format("//div[@role='row'][.//div[normalize-space()='%s']]", username));
         WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
         wait.until(ExpectedConditions.presenceOfElementLocated(row));
@@ -117,6 +116,7 @@ public class UserManagementPage {
                         username
                 )
         );
+
         wait.until(ExpectedConditions.elementToBeClickable(editButton)).click();
         waitForLoaderToDisappear();
     }
@@ -164,11 +164,6 @@ public class UserManagementPage {
             // Call the method with the first letter
             utility.selectEmployeeByFirstLetter(employeeInput, "u");
 
-            // After selection, wait for System Users page section
-            //By systemUsersHeader = By.xpath("//h5[text()='System Users']");
-            //wait.until(ExpectedConditions.visibilityOfElementLocated(systemUsersHeader));
-
-            //System.out.println("System Users page loaded successfully.");
 
         /* Wait again before clicking save */
         waitForLoaderToDisappear();

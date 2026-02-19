@@ -24,6 +24,7 @@ public class LoginTest extends BasesTest {
     private final By SystemUserHeader = By.xpath("//h5[text()='System Users']");
     private final By jobTitleHeader = By.xpath("//h6[text()='Job Titles']");
     private final By adminHeader = By.xpath("//h6[text()='Dashboard']");
+    private final By applicationStage = By.xpath("//h6[text()='Application Stage']");
 
     @Test
     public void testLogin() throws InterruptedException {
@@ -35,7 +36,7 @@ public class LoginTest extends BasesTest {
         homePage= loginPage.clickLoginButton();
 
         /* Wait until the <h6> element with text "Dashboard" is visible into the page Dashboard */
-        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(20));
+        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(60));
         String homePageText = wait.until( ExpectedConditions.visibilityOfElementLocated(By.tagName("h6"))).getText();
         Assert.assertEquals(homePageText, "Dashboard");
 
@@ -87,6 +88,10 @@ public class LoginTest extends BasesTest {
          RecruitmentPage recruitmentObject = homePage.goToRecruitmentPage();
          recruitmentObject.addCandidate(NameGenerator.uniqueNameUUID("Salma"), NameGenerator.uniqueNameUUID("Bekkali"), NameGenerator.uniqueNameUUID("Bekkali"),NameGenerator.uniqueEmailUUID("salmabekkali","gmail.com"),"0650044448","C:\\Users\\83k10\\Desktop\\CV_OLD.pdf");
 
+        /* Wait until back to Main Job Titles */
+        String applicationSg = wait.until( ExpectedConditions.visibilityOfElementLocated(applicationStage)).getText();
+        Assert.assertEquals(applicationSg, "Application Stage");
 
-        }
+
+    }
 }

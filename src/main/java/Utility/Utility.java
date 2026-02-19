@@ -91,30 +91,6 @@ public class Utility {
         option.click();
     }
 
-    public void safeSelectDropdownByFirstLetter(By dropdownOptionsLocator, char firstLetter, By loader) {
-
-        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
-        waitForLoaderToDisappear(loader);
-
-        List<WebElement> options = wait.until(
-                ExpectedConditions.presenceOfAllElementsLocatedBy(dropdownOptionsLocator)
-        );
-
-        for (WebElement option : options) {
-            String text = option.getText().trim();
-            if (!text.isEmpty() && Character.toLowerCase(text.charAt(0)) == Character.toLowerCase(firstLetter)) {
-                option.click();
-                return; // stop after first match
-            }
-        }
-
-        // Debugging output if not found
-        System.out.println("No option found starting with letter '" + firstLetter + "'");
-        for (WebElement option : options) {
-            System.out.println("Available option: " + option.getText());
-        }
-        throw new IllegalArgumentException("No option found starting with letter '" + firstLetter + "'");
-    }
 
     public void selectEmployeeFromAutocomplete(By employeeInputLocator, String searchLetter) throws InterruptedException {
         WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(15));
