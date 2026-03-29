@@ -1,31 +1,35 @@
-## QA Automation Framework - OrangeHRM
+# QA Automation Framework - OrangeHRM
 
-### Objectif
-Automatiser les scénarios critiques d’une application RH (login, gestion employés, etc.)
+## 📌 Objective
+Automate critical test scenarios of a Human Resources Management application (OrangeHRM), including login and employee management, to improve software quality and reduce manual testing effort.
 
-### Stack technique
+## 🛠️ Tech Stack
 - Selenium WebDriver
 - Java
 - TestNG
 - Page Object Model (POM)
 - Maven
 
-### Fonctionnalités
-- Tests E2E (login, ajout employé…)
+## 🚀 Features
+- End-to-End (E2E) test scenarios (login, employee creation, etc.)
 - Data-driven testing
-- Génération de rapports
+- Test reporting and result tracking
 
-### Architecture
-- Page Objects
-- Test Classes
-- Utilities
+## 🧱 Architecture
+The framework is designed using the **Page Object Model (POM)** pattern:
+- **Page Objects**: handle UI elements and interactions
+- **Test Classes**: define test scenarios
+- **Utilities**: reusable helper methods
 
-### CI/CD
-- GitHub Actions (exécution automatique)
+## ⚙️ CI/CD
+- Integration with GitHub Actions for automated test execution
 
-### Résultats
-- Réduction du temps de test manuel
-- Amélioration de la couverture de test
+## 📊 Results
+- Reduced manual testing effort
+- Improved test coverage
+- More reliable and repeatable test execution
 
-### Comment exécuter
+## ▶️ How to Run Tests
+
+```bash
 mvn clean test
